@@ -127,6 +127,8 @@ input[type=text],select{border:1px solid var(--line-strong);border-radius:7px;pa
 .ledger-table input:focus{outline:1px solid var(--accent);background:#fff;}
 
 .countdown-warning { color: var(--danger-text) !important; font-weight: bold; background-color: var(--danger-bg) !important; }
+.cell-alert{background-color:#FF2400 !important;box-shadow:inset 0 0 0 1px var(--danger-bg);}
+.cell-alert .check{border-color:#fff !important;background:#FF8A80 !important;}
 .sum-row { background: #f0f2ee; font-weight: bold; font-size: 13px; }
 .sum-row td { padding: 8px 2px !important; }
 
@@ -245,6 +247,14 @@ function getDiffDays(dateStr1, dateStr2) {
     const diff = Math.abs(d2.getTime() - d1.getTime());
     return Math.floor(diff / (1000 * 60 * 60 * 24));
 }
+function countdownInfo(r){
+if(r==null||r.countdown===''||r.countdown==null||isNaN(Number(r.countdown)))
+    return {base:'', display:'', alert:false};
+const base=Number(r.countdown);
+const diff=r.countdownDate?getDiffDays(r.countdownDate, todayStr()):0;
+const left=base-diff;
+return {base:base, display:(left<1?1:left), alert:(left<=1)};
+}
 
 /* ==================== 状态 ==================== */
 let state = load();
@@ -284,6 +294,16 @@ const t=todayStr();
 if(!state.days[t]){
 state.days[t]={master:deep(state.master), checks:{}, createdAt:Date.now()};
 }
+Object.keys(state.ledgers||{}).forEach(acc=>{
+(state.ledgers[acc]||[]).forEach(round=>{
+    (round.rows||[]).forEach(r=>{
+    if(r && r.countdown!=='' && r.countdown!=null && !isNaN(Number(r.countdown)) && r.countdownDate){
+        const left=Number(r.countdown)-getDiffDays(r.countdownDate, todayStr());
+        if(getDiffDays(r.countdownDate, todayStr()) >= Number(r.countdown)) r.countdownDate="";
+    }
+    });
+});
+});   
 pruneDays();
 save();
 }
@@ -307,6 +327,17 @@ function renderToday(){
 const day=todayDay();
 const m=day.master;
 const total=totalChecks(m), done=doneChecks(day);
+const ALERT_LABEL_MAP={'签到':'signin','成就':'achieve'};
+const alertMap={signin:{},achieve:{}};
+Object.keys(state.ledgers||{}).forEach(acc=>{
+    const rounds=state.ledgers[acc]||[];
+    if(rounds[0]) (rounds[0].rows||[]).forEach(r=>{
+        if(countdownInfo(r).alert){
+            if(r.isAchievement) alertMap.achieve[acc]=true;
+            else alertMap.signin[acc]=true;
+        }
+    });
+});
 let html=`<div class="card">
 <div class="meta-row">
 <div class="date">今日打卡 · ${fmtDate(todayStr())}</div>
@@ -337,7 +368,9 @@ m.columns.forEach(c=>{
 const key=r.id+'_'+c.id;
 if(r.cells[c.id]){
 const on=day.checks[key]?1:0;
-html+=`<td class="clickable tint-${c.tint}" data-key="${key}">
+const typeKey=ALERT_LABEL_MAP[r.label]||'';
+const alertCls=(typeKey && alertMap[typeKey][c.name])?' cell-alert':'';
+html+=`<td class="clickable tint-${c.tint}${alertCls}" data-key="${key}">
 <div class="check ${on?'on':''}">${on?'✓':''}</div></td>`;
 }else if(r.targets[c.id]){
 html+=`<td class="tint-${c.tint}"><span class="cell-target">${esc(r.targets[c.id])}</span></td>`;
@@ -455,18 +488,9 @@ function renderLedger() {
                 const r = rows[i] || { day:'', countdown:'', countdownDate:'', minCost:'', product:'', actual:'' };
                 const bgClass = r.isAchievement ? 'bg-yellow' : '';
                 
-                let displayCountdown = r.countdown;
-                if (r.countdown !== '' && r.countdownDate) {
-                    const diff = getDiffDays(r.countdownDate, todayStr());
-                    if (diff > 0) {
-                        displayCountdown = Number(r.countdown) - diff;
-                    }
-                }
-                
-                let countdownClass = '';
-                if (displayCountdown !== '' && Number(displayCountdown) <= 1 && Number(displayCountdown) >= 0) {
-                    countdownClass = 'countdown-warning';
-                }
+		        const cd = countdownInfo(r);
+		        const displayCountdown = cd.display;
+		        const countdownClass = cd.alert ? 'countdown-warning' : '';
 
                 if (r.actual && !isNaN(parseFloat(r.actual))) {
                     sumActual += parseFloat(r.actual);
@@ -545,6 +569,13 @@ function bindLedgerEvents() {
         
         if (input.dataset.f === 'startDate') {
             input.addEventListener('change', () => renderLedger());
+        }
+        if (input.dataset.f === 'countdown') {
+            input.addEventListener('focus', () => {
+                const round = state.ledgers[input.dataset.acc].find(r => r.roundId == input.dataset.round);
+                const rr = round && round.rows[input.dataset.row];
+                if (rr) input.value = (rr.countdown==null ? '' : rr.countdown);
+            });
         }
     });
 
