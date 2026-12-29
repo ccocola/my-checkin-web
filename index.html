@@ -143,6 +143,82 @@ input[type=text],select{border:1px solid var(--line-strong);border-radius:7px;pa
 .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#23281f;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50;}
 .toast.show{opacity:1;}
 .hidden{display:none;}
+/* ==================== 手机端适配 ==================== */
+@media (max-width: 768px){
+  /* 外层容器留白收紧 */
+  .wrap{padding:12px 10px;}
+  header.top{flex-direction:column;align-items:flex-start;gap:10px;}
+  h1{font-size:20px;}
+  .sub{font-size:12px;line-height:1.5;}
+  .toolbar{width:100%;display:flex;gap:8px;}
+  .toolbar .btn{flex:1;}
+
+  /* 标签页按钮等宽、更好点 */
+  .tabs{display:flex;gap:6px;}
+  .tabs button{flex:1;padding:12px 4px;font-size:15px;}
+
+  /* 台账：4列 → 横向滑动，每卡保持可读宽度 */
+  .ledger-grid{
+    display:flex;
+    overflow-x:auto;
+    scroll-snap-type:x mandatory;
+    -webkit-overflow-scrolling:touch;
+    gap:10px;
+    padding-bottom:12px;
+  }
+  .ledger-card{
+    flex:0 0 82%;
+    max-width:82%;
+    scroll-snap-align:start;
+    padding:12px 8px;
+  }
+  .ledger-head{font-size:16px;padding:8px 2px;}
+  .ledger-meta{font-size:13px;}
+  .ledger-meta input{width:56px;font-size:13px;}
+
+  /* 表格：字号加大、行高加大，方便手指点 */
+  .ledger-table{font-size:13px;}
+  .ledger-table th,.ledger-table td{padding:4px 2px;height:34px;}
+  .ledger-table input{font-size:13px;height:26px;}
+
+  /* 商品名列稍宽一点，减少换行 */
+  .ledger-table th:nth-child(3),.ledger-table td:nth-child(3){width:34%;}
+
+  /* 常购商品库 */
+  .goods-table{font-size:13px;}
+  .goods-table th,.goods-table td{padding:8px 4px;}
+  .goods-table input{font-size:13px;padding:6px 4px;}
+
+  /* 历史对比块 */
+  .history-block{padding:8px;}
+
+  /* 顶部功能按钮排布 */
+  #main .btn{min-height:40px;}
+
+  /* ===== 以下为打卡页微调（原图二内容）===== */
+  /* 打卡表：活动列收窄，其余列给足宽度 */
+  table td:first-child,
+  table th:first-child{
+    min-width:64px !important;
+    width:64px !important;
+    max-width:64px !important;
+    font-size:12px !important;
+    padding:4px 2px !important;
+    word-break:keep-all;
+  }
+  table td:not(:first-child),
+  table th:not(:first-child){
+    min-width:56px !important;
+  }
+  main{
+    overflow-x:auto;
+    -webkit-overflow-scrolling:touch;
+  }
+  /* 顶部按钮不折行 */
+  .toolbar,.tabs{flex-wrap:nowrap;overflow-x:auto;}
+  .btn.small{white-space:nowrap;}
+}
+	
 /* ====== 云同步 & 密码锁屏 ====== */
 .lock-mask{display:none;position:fixed;inset:0;background:linear-gradient(160deg,#f3f4f2,#e6f0ec);z-index:200;
 align-items:center;justify-content:center;padding:24px;}
@@ -681,7 +757,7 @@ let html=`<div class="card">
 <div class="sub-nav">
     <button class="btn nav-to-sub" data-target="master">打开母版模板</button>
     <button class="btn nav-to-sub" data-target="goods">常购商品库</button>
-    <button class="btn nav-to-sub" data-target="compare">查看最近3天打卡</button>
+    <button class="btn nav-to-sub" data-target="compare">近3天打卡</button>
 </div>
 
 <div class="table-scroll"><table class="grid"><thead><tr>
@@ -739,7 +815,7 @@ function renderLedger() {
     <div class="sub-nav">
         <button class="btn nav-to-sub" data-target="master">打开母版模板</button>
         <button class="btn nav-to-sub" data-target="goods">常购商品库</button>
-        <button class="btn nav-to-sub" data-target="compare">查看最近3天打卡</button>
+        <button class="btn nav-to-sub" data-target="compare">近3天打卡</button>
     </div>
     <div class="ledger-grid">`;
 
