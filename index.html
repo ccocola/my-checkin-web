@@ -385,16 +385,58 @@ async function pullOnce(){
 }
 function startLoop(){ if(syncTimer)return; syncTimer=setInterval(pullOnce,8000); }
 
-function boot(){
+const REMEMBER_KEY='pw_rmb', REMEMBER_DAYS=365;
+
+function rememberPw(pw){
+  try{localStorage.setItem(REMEMBER_KEY, JSON.stringify({p:pw, exp:Date.now()+REMEMBER_DAYS*864e5}));}catch(e){}
+}
+function getRememberedPw(){
+  try{
+    const r=JSON.parse(localStorage.getItem(REMEMBER_KEY));
+    if(!r||!r.p) return null;
+    if(Date.now()>r.exp){ clearRemember(); return null; }
+    return r.p;
+  }catch(e){ return null; }
+}
+function clearRemember(){ localStorage.removeItem(REMEMBER_KEY); }
+
+function addLogoutBtn(){
+  if(document.getElementById('logoutBtn')) return;
+  const badge=document.getElementById('syncBadge');
+  if(!badge||!badge.parentNode) return;
+  const b=document.createElement('button');
+  b.id='logoutBtn'; b.textContent='退出';
+  b.style.cssText='margin-left:10px;padding:4px 12px;border:1px solid #c0392b;background:#fff;color:#c0392b;border-radius:6px;cursor:pointer;font-size:13px';
+  b.onclick=()=>{ if(confirm('确定退出？下次需重新输入密码')){ clearRemember(); location.reload(); } };
+  badge.parentNode.insertBefore(b, badge.nextSibling);
+}
+
+async function autoUnlock(){
+  const p=getRememberedPw();
+  if(!p) return false;
+  try{
+    const {data,error}=await sb.from(SYNC_TABLE).select('*').eq('id',1).maybeSingle();
+    if(error) throw error;
+    if(!data||!data.ct) return false;
+    currentPw=p;
+    state=await decryptState(data);
+    saveLocal(); render(); startLoop();
+    setSync('ok','已同步'); addLogoutBtn();
+    return true;
+  }catch(e){
+    clearRemember();
+    return false;
+  }
+}
+
+async function boot(){
   const configured = SUPABASE_URL && SUPABASE_URL.startsWith('https') && !SUPABASE_URL.includes('你的')
                      && SUPABASE_ANON && !SUPABASE_ANON.includes('你的');
-  if(!configured){                 // 未配置：纯本地模式，无需密码
-    state=load(); setSync('off','本地模式'); render(); return;
-  }
-  try{
-    sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON);
-  }catch(e){ state=load(); setSync('off','本地模式'); render(); return; }
-  showAuth();
+  if(!configured){ state=load(); setSync('off','本地模式'); render(); return; }
+  try{ sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON); }
+  catch(e){ state=load(); setSync('off','本地模式'); render(); return; }
+  const ok=await autoUnlock();
+  if(!ok) showAuth();
 }
 
 async function showAuth(){
@@ -423,8 +465,9 @@ async function showAuth(){
         state=await decryptState(rec);   // 密码错会在此抛异常
         saveLocal(); render();
       }
+      rememberPw(currentPw);
       startLoop(); mask.style.display='none';
-      setSync('ok','已同步');
+      setSync('ok','已同步'); addLogoutBtn();
     }catch(e){
       err.textContent = isSetup?'初始化失败，请重试':'密码错误或数据损坏';
       console.error(e);
