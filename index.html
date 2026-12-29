@@ -184,9 +184,14 @@ input[type=text],select{border:1px solid var(--line-strong);border-radius:7px;pa
 
   /* 商品名列稍宽一点，减少换行 */
   .ledger-table th:nth-child(3),.ledger-table td:nth-child(3){width:34%;}
-  /* 台账：天数收窄，商品列加宽 */
-  .ledger-table th:nth-child(1),.ledger-table td:nth-child(1){width:14%;}
-  .ledger-table th:nth-child(4),.ledger-table td:nth-child(4){width:38%;}
+  /* 台账表格列宽：天数/限/低消窄，商品宽 */
+  .ledger-table th:nth-child(1),.ledger-table td:nth-child(1){width:16%;}
+  .ledger-table th:nth-child(2),.ledger-table td:nth-child(2){width:11%;}
+  .ledger-table th:nth-child(3),.ledger-table td:nth-child(3){width:15%;}
+  .ledger-table th:nth-child(4),.ledger-table td:nth-child(4){width:36%;}
+  .ledger-table th:nth-child(5),.ledger-table td:nth-child(5){width:22%;}
+  .ledger-table th:nth-child(1),.ledger-table th:nth-child(2),
+  .ledger-table th:nth-child(3),.ledger-table th:nth-child(5){font-size:11px;}
 	
   /* 常购商品库 */
   .goods-table{font-size:13px;}
