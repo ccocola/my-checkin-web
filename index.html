@@ -185,7 +185,7 @@ input[type=text],select{border:1px solid var(--line-strong);border-radius:7px;pa
   /* ===== 台账列宽：天数最窄，商品最宽 ===== */
   .ledger-table{table-layout:fixed !important;}
   .ledger-table th:nth-child(1),.ledger-table td:nth-child(1){
-    width:36px !important;min-width:36px !important;max-width:36px !important;
+    width:34px !important;min-width:34px !important;max-width:34px !important;
     font-size:11px !important;padding:2px 0 !important;}
   .ledger-table th:nth-child(4),.ledger-table td:nth-child(4){width:40% !important;}
   .ledger-table th:nth-child(5),.ledger-table td:nth-child(5){
@@ -198,14 +198,14 @@ input[type=text],select{border:1px solid var(--line-strong);border-radius:7px;pa
   main table td:first-child{
     position:sticky;left:0;z-index:2;background:#fff;
     box-shadow:1px 0 0 var(--line);
-    width:32px !important;min-width:32px !important;max-width:32px !important;
+    width:22px !important;min-width:22px !important;max-width:22px !important;
     font-size:12px !important;padding:4px 2px !important;
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   }
   main table thead th:first-child{z-index:3;background:#f0f2ee;}
   main table th:not(:first-child),
   main table td:not(:first-child){
-    width:35px !important;min-width:35px !important;max-width:35px !important;
+    width:28px !important;min-width:28px !important;max-width:28px !important;
     padding:4px 1px !important;
   }
   main table input[type=checkbox]{width:16px;height:16px;}
@@ -760,9 +760,9 @@ let html=`<div class="card">
 <div class="progress">已完成 <b>${done}</b> / ${total}</div>
 </div>
 <div class="sub-nav">
-    <button class="btn nav-to-sub" data-target="master">打开母版模板</button>
     <button class="btn nav-to-sub" data-target="goods">常购商品库</button>
-    <button class="btn nav-to-sub" data-target="compare">近3天打卡</button>
+    <button class="btn nav-to-sub" data-target="compare">近3天打卡</button>	
+    <button class="btn nav-to-sub" data-target="master">母版模板</button>
 </div>
 
 <div class="table-scroll"><table class="grid"><thead><tr>
@@ -1219,6 +1219,12 @@ let html = `<div class="card">
     </div>`;
 html+=`<div class="note">在这里改活动项、账号列、勾选范围和目标数字。保存后，明天新生成的日子按新母版走；已生成的历史子份不受影响。</div>`;
 
+// 改为 Flex 布局，强制不换行，并允许横向滚动。
+html += `<style>
+    .col-cards {display: flex;flex-wrap: nowrap;overflow-x: auto;gap: 10px;padding-bottom: 10px;-webkit-overflow-scrolling: touch;}
+    .col-card {min-width: 140px;flex-shrink: 0;}
+</style>`;
+	
 html+=`<div class="editor-section"><h2>账号列</h2><div class="col-cards">`;
 draft.columns.forEach((c,ci)=>{
 html+=`<div class="col-card">
@@ -1243,7 +1249,10 @@ html+=`<div class="group-block"><div class="group-head">
 draft.columns.forEach(c=>{html+=`<th>${esc(c.name)}<br><span class="muted">勾选 / 目标数</span></th>`;});
 html+=`</tr></thead><tbody>`;
 g.rows.forEach((r,ri)=>{
-html+=`<tr><td class="label">${r.header?'<span class="muted">分组标题行</span>':`<input type="text" data-row="${gi}" data-ri="${ri}" data-f="label" value="${esc(r.label)}">`}</td>`;
+html+=`<tr><td class="label" style="display:flex;align-items:center;gap:4px;">
+    ${r.header?'<span class="muted">分组标题行</span>':`<input type="text" data-row="${gi}" data-ri="${ri}" data-f="label" value="${esc(r.label)}" style="flex:1;">`}
+    <button class="btn small danger" data-del-row="${gi}" data-ri="${ri}" style="padding:2px 6px;">删</button>
+</td>`;
 draft.columns.forEach((c,ci)=>{
 const on=r.cells[c.id]?1:0;
 const t=r.targets[c.id]||'';
@@ -1309,6 +1318,15 @@ draft.groups.splice(+b.dataset.delGroup,1);renderMaster();
 }));
 document.querySelector('[data-revert-draft]').addEventListener('click',()=>{draft=null;renderMaster();});
 document.querySelector('[data-save-master]').addEventListener('click',saveMaster);
+// 在 bindMasterEvents 函数内添加：
+document.querySelectorAll('[data-del-row]').forEach(b=>b.addEventListener('click',()=>{
+    const gi = +b.dataset.delRow;
+    const ri = +b.dataset.ri;
+    if(confirm('确定要删除这个活动项吗？')) {
+        draft.groups[gi].rows.splice(ri, 1);
+        renderMaster();
+    }
+}));
 }
 
 function saveMaster(){
