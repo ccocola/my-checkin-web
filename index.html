@@ -1212,56 +1212,57 @@ document.getElementById('main').innerHTML=html;
 /* ==================== 渲染：母版编辑 ==================== */
 function renderMaster(){
 if(!draft) draft=deep(state.master);
-let html = `<div class="card">
-    <div class="meta-row">
-        <div class="date">母版编辑</div>
-        <button class="btn small back-to-today">← 返回今日打卡</button>
-    </div>`;
-html+=`<div class="note">在这里改活动项、账号列、勾选范围和目标数字。保存后，明天新生成的日子按新母版走；已生成的历史子份不受影响。</div>`;
+    let html = `<style>
+        /* 1. 账号列：强制一排显示，不换行 */
+        .col-cards {
+            display: flex;
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            gap: 5px;
+            padding-bottom: 5px;
+            -webkit-overflow-scrolling: touch;
+        }
+        .col-card {
+            flex: 0 0 auto;
+            min-width: 60px;
+        }
 
-// 改为 Flex 布局，强制不换行，并允许横向滚动。
-html += `<style>
-    .col-cards {display: flex;flex-wrap: nowrap;overflow-x: auto;gap: 5px;padding-bottom: 5px;-webkit-overflow-scrolling: touch;}
-    .col-card { flex: 0 0 auto; min-width: 60px;}
-</style>`;
-/* 1. 让分组表格区域支持横向滑动 */
-.group-block {
-    width: 100%;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-}
-
-/* 2. 表格设置最小宽度，防止在手机端被挤扁 */
-.edit-table {
-    width: 100%;
-    min-width: 550px; /* 关键：保证表格在手机上有足够的空间显示内容 */
-    border-collapse: collapse;
-}
-
-/* 3. 活动项列（第一列）的优化 */
-.edit-table td.label {
-    min-width: 130px; /* 给输入框和按钮留出固定空间 */
-    padding: 5px;
-}
-
-/* 4. 确保输入框和删除按钮在一排显示 */
-.edit-table td.label > div {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    width: 100%;
-}
-
-/* 5. 输入框自动撑开，按钮不被压缩 */
-.edit-table td.label input[type="text"] {
-    flex: 1;
-    min-width: 0; /* 关键：允许输入框在 flex 布局中收缩 */
-}
-.edit-table td.label .btn {
-    flex-shrink: 0; /* 关键：确保删除按钮永远不被挤没 */
-    padding: 2px 6px;
-    font-size: 12px;
-}
+        /* 2. 活动项：解决手机端看不见字和按钮的问题 */
+        .group-block {
+            width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        .edit-table {
+            width: 100%;
+            min-width: 550px; /* 关键：保证表格在手机上有足够的空间显示内容 */
+            border-collapse: collapse;
+        }
+        .edit-table td.label {
+            min-width: 130px; /* 给输入框和按钮留出固定空间 */
+            padding: 5px;
+        }
+        .edit-table td.label > div {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            width: 100%;
+        }
+        .edit-table td.label input[type="text"] {
+            flex: 1;
+            min-width: 0; /* 关键：允许输入框在 flex 布局中收缩 */
+        }
+        .edit-table td.label .btn {
+            flex-shrink: 0; /* 关键：确保删除按钮永远不被挤没 */
+            padding: 2px 6px;
+            font-size: 12px;
+        }
+    </style>
+    <div class="card">
+        <div class="meta-row">
+            <div class="date">母版编辑</div>
+            <button class="btn small back-to-today">← 返回今日打卡</button>
+        </div>`;
 	
 html+=`<div class="editor-section"><h2>账号列</h2><div class="col-cards">`;
 draft.columns.forEach((c,ci)=>{
