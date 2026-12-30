@@ -198,14 +198,14 @@ input[type=text],select{border:1px solid var(--line-strong);border-radius:7px;pa
   main table td:first-child{
     position:sticky;left:0;z-index:2;background:#fff;
     box-shadow:1px 0 0 var(--line);
-    width:22px !important;min-width:22px !important;max-width:22px !important;
+    width:18px !important;min-width:18px !important;max-width:18px !important;
     font-size:12px !important;padding:4px 2px !important;
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   }
   main table thead th:first-child{z-index:3;background:#f0f2ee;}
   main table th:not(:first-child),
   main table td:not(:first-child){
-    width:28px !important;min-width:28px !important;max-width:28px !important;
+    width:20px !important;min-width:20px !important;max-width:20px !important;
     padding:4px 1px !important;
   }
   main table input[type=checkbox]{width:16px;height:16px;}
@@ -1221,9 +1221,47 @@ html+=`<div class="note">在这里改活动项、账号列、勾选范围和目�
 
 // 改为 Flex 布局，强制不换行，并允许横向滚动。
 html += `<style>
-    .col-cards {display: flex;flex-wrap: nowrap;overflow-x: auto;gap: 10px;padding-bottom: 10px;-webkit-overflow-scrolling: touch;}
-    .col-card {min-width: 140px;flex-shrink: 0;}
+    .col-cards {display: flex;flex-wrap: nowrap;overflow-x: auto;gap: 5px;padding-bottom: 5px;-webkit-overflow-scrolling: touch;}
+    .col-card { flex: 0 0 auto; min-width: 60px;}
 </style>`;
+/* 1. 让分组表格区域支持横向滑动 */
+.group-block {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+/* 2. 表格设置最小宽度，防止在手机端被挤扁 */
+.edit-table {
+    width: 100%;
+    min-width: 550px; /* 关键：保证表格在手机上有足够的空间显示内容 */
+    border-collapse: collapse;
+}
+
+/* 3. 活动项列（第一列）的优化 */
+.edit-table td.label {
+    min-width: 130px; /* 给输入框和按钮留出固定空间 */
+    padding: 5px;
+}
+
+/* 4. 确保输入框和删除按钮在一排显示 */
+.edit-table td.label > div {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    width: 100%;
+}
+
+/* 5. 输入框自动撑开，按钮不被压缩 */
+.edit-table td.label input[type="text"] {
+    flex: 1;
+    min-width: 0; /* 关键：允许输入框在 flex 布局中收缩 */
+}
+.edit-table td.label .btn {
+    flex-shrink: 0; /* 关键：确保删除按钮永远不被挤没 */
+    padding: 2px 6px;
+    font-size: 12px;
+}
 	
 html+=`<div class="editor-section"><h2>账号列</h2><div class="col-cards">`;
 draft.columns.forEach((c,ci)=>{
