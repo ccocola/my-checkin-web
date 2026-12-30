@@ -182,11 +182,31 @@ input[type=text],select{border:1px solid var(--line-strong);border-radius:7px;pa
   .ledger-table th,.ledger-table td{padding:4px 2px;height:34px;}
   .ledger-table input{font-size:13px;height:26px;}
 
-  /* 商品名列稍宽一点，减少换行 */
-  .ledger-table th:nth-child(3),.ledger-table td:nth-child(3){width:34%;}
-  /* 台账表格列宽：天数/限/低消窄，商品宽 */
-  .ledger-table th:nth-child(1),.ledger-table td:nth-child(1){width:14%;}
-  .ledger-table th:nth-child(4),.ledger-table td:nth-child(4){width:38%;}
+  /* ===== 台账列宽：天数最窄，商品最宽 ===== */
+  .ledger-table{table-layout:fixed !important;}
+  .ledger-table th:nth-child(1),.ledger-table td:nth-child(1){
+    width:38px !important;min-width:38px !important;max-width:38px !important;
+    font-size:11px !important;padding:2px 0 !important;
+  }
+  .ledger-table th:nth-child(4),.ledger-table td:nth-child(4){width:40% !important;}
+
+  /* ===== 打卡页：首列冻结+收窄 ===== */
+  main table{border-collapse:separate;border-spacing:0;}
+  main table th:first-child,
+  main table td:first-child{
+    position:sticky;left:0;z-index:2;background:#fff;
+    box-shadow:1px 0 0 var(--line);
+    width:52px !important;min-width:52px !important;max-width:52px !important;
+    font-size:12px !important;padding:4px 2px !important;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  main table thead th:first-child{z-index:3;background:#f0f2ee;}
+  main table th:not(:first-child),
+  main table td:not(:first-child){
+    width:42px !important;min-width:42px !important;max-width:42px !important;
+    padding:4px 1px !important;
+  }
+  main table input[type=checkbox]{width:16px;height:16px;}
 	
   /* 常购商品库 */
   .goods-table{font-size:13px;}
@@ -199,23 +219,6 @@ input[type=text],select{border:1px solid var(--line-strong);border-radius:7px;pa
   /* 顶部功能按钮排布 */
   #main .btn{min-height:40px;}
 
-  /* ===== 以下为打卡页微调（原图二内容）===== */
-  /* 打卡页：首列冻结 + 列宽收窄 */
-  main table{border-collapse:separate;border-spacing:0;}
-  main table th:first-child,
-  main table td:first-child{
-    position:sticky;left:0;z-index:2;background:#fff;
-    box-shadow:1px 0 0 var(--line);
-    min-width:56px !important;width:56px !important;max-width:56px !important;
-    font-size:12px !important;padding:4px 2px !important;
-  }
-  main table thead th:first-child{z-index:3;background:#f0f2ee;}
-  main table th:not(:first-child),
-  main table td:not(:first-child){
-    min-width:44px !important;width:44px !important;max-width:44px !important;
-    padding:4px 1px !important;
-  }
-  main table input[type=checkbox]{width:18px;height:18px;}
 
 }
 	
