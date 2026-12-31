@@ -198,14 +198,14 @@ input[type=text],select{border:1px solid var(--line-strong);border-radius:7px;pa
   main table td:first-child{
     position:sticky;left:0;z-index:2;background:#fff;
     box-shadow:1px 0 0 var(--line);
-    width:18px !important;min-width:18px !important;max-width:18px !important;
+    width:14px !important;min-width:14px !important;max-width:14px !important;
     font-size:12px !important;padding:4px 2px !important;
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   }
   main table thead th:first-child{z-index:3;background:#f0f2ee;}
   main table th:not(:first-child),
   main table td:not(:first-child){
-    width:20px !important;min-width:20px !important;max-width:20px !important;
+    width:14px !important;min-width:14px !important;max-width:14px !important;
     padding:4px 1px !important;
   }
   main table input[type=checkbox]{width:16px;height:16px;}
@@ -818,9 +818,9 @@ function renderLedger() {
         <div class="date">账号购买台账</div>
     </div>
     <div class="sub-nav">
-        <button class="btn nav-to-sub" data-target="master">打开母版模板</button>
         <button class="btn nav-to-sub" data-target="goods">常购商品库</button>
         <button class="btn nav-to-sub" data-target="compare">近3天打卡</button>
+	    <button class="btn nav-to-sub" data-target="master">母版模板</button>
     </div>
     <div class="ledger-grid">`;
 
@@ -1223,8 +1223,7 @@ if(!draft) draft=deep(state.master);
             -webkit-overflow-scrolling: touch;
         }
         .col-card {
-            flex: 0 0 auto;
-            min-width: 60px;
+            min-width: 80px;
         }
 
         /* 2. 活动项：解决手机端看不见字和按钮的问题 */
@@ -1237,26 +1236,39 @@ if(!draft) draft=deep(state.master);
             width: 100%;
             min-width: 550px; /* 关键：保证表格在手机上有足够的空间显示内容 */
             border-collapse: collapse;
+			table-layout: fixed; /* 新增：强制表格按设定的宽度分配，不被内容撑破 */
         }
+		
+        /* 1. 限制第一列（活动项）的最大宽度，不让它无限撑大 */
         .edit-table td.label {
-            min-width: 130px; /* 给输入框和按钮留出固定空间 */
+            max-width: 160px; /* 关键：限制最大宽度，把空间留给后面的账号列 */
             padding: 5px;
+            box-sizing: border-box;
         }
+
+        /* 2. 确保输入框和删除按钮在一排显示 */
         .edit-table td.label > div {
             display: flex;
             align-items: center;
             gap: 5px;
             width: 100%;
         }
+
+        /* 3. 关键修复：给输入框一个合理的宽度，不再被压成一条线 */
         .edit-table td.label input[type="text"] {
             flex: 1;
-            min-width: 0; /* 关键：允许输入框在 flex 布局中收缩 */
+            min-width: 80px; /* 关键：给输入框至少 80px 的空间，保证能打字 */
+            box-sizing: border-box;
+            padding: 4px;
         }
+
+        /* 4. 确保删除按钮永远不被挤没 */
         .edit-table td.label .btn {
-            flex-shrink: 0; /* 关键：确保删除按钮永远不被挤没 */
+            flex-shrink: 0; 
             padding: 2px 6px;
             font-size: 12px;
         }
+		
     </style>
     <div class="card">
         <div class="meta-row">
@@ -1288,10 +1300,13 @@ html+=`<div class="group-block"><div class="group-head">
 draft.columns.forEach(c=>{html+=`<th>${esc(c.name)}<br><span class="muted">勾选 / 目标数</span></th>`;});
 html+=`</tr></thead><tbody>`;
 g.rows.forEach((r,ri)=>{
-html+=`<tr><td class="label" style="display:flex;align-items:center;gap:4px;">
-    ${r.header?'<span class="muted">分组标题行</span>':`<input type="text" data-row="${gi}" data-ri="${ri}" data-f="label" value="${esc(r.label)}" style="flex:1;">`}
-    <button class="btn small danger" data-del-row="${gi}" data-ri="${ri}" style="padding:2px 6px;">删</button>
+html+=`<tr><td class="label">
+    <div style="display:flex;align-items:center;gap:4px;width:100%;">
+        ${r.header?'<span class="muted">分组标题行</span>':`<input type="text" data-row="${gi}" data-ri="${ri}" data-f="label" value="${esc(r.label)}" style="flex:1;min-width:0;box-sizing:border-box;">`}
+        <button class="btn small danger" data-del-row="${gi}" data-ri="${ri}" style="padding:2px 6px;flex-shrink:0;">删</button>
+    </div>
 </td>`;
+	
 draft.columns.forEach((c,ci)=>{
 const on=r.cells[c.id]?1:0;
 const t=r.targets[c.id]||'';
