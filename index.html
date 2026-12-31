@@ -190,44 +190,55 @@ input[type=text],select{border:1px solid var(--line-strong);border-radius:7px;pa
 	width:60px !important;min-width:60px !important;max-width:60px !important;}
 
 	/* ===== 打卡页：极简列宽控制 ===== */
-	main table {
-	    border-collapse: collapse;
-	    table-layout: fixed;
-	    width: 300px;          /* 关键：总宽度，改小→账号列变窄 */
-	}
-	
-	main table th,
-	main table td {
-	    padding: 6px 2px !important;
-	    font-size: 15px !important;
-	    text-align: center;
-	}
-	
-	/* 首列：活动项 */
-	main table th:first-child,
-	main table td:first-child {
-	    width: 80px !important;  /* 首列宽度，按需调整 */
-	    white-space: nowrap;
-	    overflow: hidden;
-	    text-overflow: ellipsis;
-	}
-	
-	/* 复选框 */
-	main table input[type="checkbox"] {
-	    width: 11px !important;
-	    height: 11px !important;
-	    margin: 0 auto;
-	    display: block;
-	}
-	
-	/* 数字输入框 */
-	main table input[type="text"] {
-	    width: 100% !important;
-	    padding: 2px 0 !important;
-	    font-size: 11px !important;
-	    text-align: center;
-	}
+    /* 1. 核心：让表格铺满屏幕，并开启固定布局 */
+    main table {
+        width: 100% !important;  /* 关键：100% 铺满屏幕，不需要左右滑动 */
+        table-layout: fixed !important; /* 关键：强制固定布局，让列宽乖乖听话 */
+        border-collapse: collapse;
+    }
 
+    /* 2. 单元格基础样式 */
+    main table th,
+    main table td {
+        padding: 6px 2px !important;
+        font-size: 13px !important; /* 稍微调小字体，给列腾出空间 */
+        text-align: center;
+        white-space: nowrap;        /* 防止文字换行撑高行高 */
+        overflow: hidden;           /* 超出部分隐藏 */
+        text-overflow: ellipsis;    /* 超出部分显示省略号 */
+    }
+
+    /* 3. 首列（活动项）宽度控制 */
+    main table th:first-child,
+    main table td:first-child {
+        width: 80px !important;     /* 给首列一个固定宽度，比如 80px */
+    }
+
+    /* 4. 后面的账号列（复选框列）
+       注意：这里绝对不要写 width！
+       在 table-layout: fixed 下，不写 width 的列会自动平分剩下的屏幕宽度！
+    */
+    main table th:not(:first-child),
+    main table td:not(:first-child) {
+        /* 不需要写 width，浏览器会自动均分 */
+    }
+
+    /* 5. 复选框大小 */
+    main table input[type="checkbox"] {
+        width: 14px !important;
+        height: 14px !important;
+        margin: 0 auto;
+        display: block;
+    }
+
+    /* 6. 数字输入框 */
+    main table input[type="text"] {
+        width: 100% !important;
+        padding: 2px 0 !important;
+        font-size: 11px !important;
+        text-align: center;
+    }
+}
 	
   /* 常购商品库 */
   .goods-table{font-size:13px;}
@@ -1196,7 +1207,7 @@ const keys=Object.keys(state.days).sort().reverse();
 const recent=keys.slice(0,3); 
 if(recent.length===0){document.getElementById('main').innerHTML=html+'<div class="note">暂无历史子份。</div></div>';return;}
 
-html+=`<div class="note">仅保留最近 3 份子份，左右并排对比。</div>`;
+html+=`<div class="note">仅保留最近 3 份子份，用于对比。</div>`;
 if(recent.length < 3) html+=`<div class="note" style="background:#f6f7f5;color:var(--muted)">目前只有 ${recent.length} 份子份，持续打卡可积累更多对比。</div>`;
 html+=`<div class="compare-wrap">`;
 recent.forEach(k=>{
