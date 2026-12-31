@@ -162,7 +162,7 @@ input[type=text],select{border:1px solid var(--line-strong);border-radius:7px;pa
   .ledger-grid{
     display:flex;
     overflow-x:auto;
-    scroll-snap-type:x mandatory;
+    scroll-snap-type:x proximity;
     -webkit-overflow-scrolling:touch;
     gap:10px;
     padding-bottom:12px;
@@ -193,7 +193,7 @@ input[type=text],select{border:1px solid var(--line-strong);border-radius:7px;pa
 
   /* ===== 打卡页：取消首列固定，极限压缩列宽 ===== */
   main table {
-    border-collapse: collapse; /* 恢复标准边框合并，去掉之前的阴影缝隙 */
+    border-collapse: collapse; /* 标准边框合并，去掉之前的阴影缝隙 */
     table-layout: fixed;       /* 强制固定布局，不让内容撑开表格 */
     width: 100%;
   }
@@ -202,15 +202,14 @@ input[type=text],select{border:1px solid var(--line-strong);border-radius:7px;pa
   main table th, 
   main table td {
     padding: 4px 1px !important; /* 极致压缩单元格内边距 */
-    font-size: 11px !important;  /* 缩小字号，节省空间 */
+    font-size: 13px !important;  /* 缩小字号，节省空间 */
     text-align: center;
   }
 
   /* 1. 压缩首列（活动项） */
   main table th:first-child,
   main table td:first-child {
-    width: 60px !important;    /* 给活动名称留一点点空间，比如能显示"签到"两个字 */
-    min-width: 60px !important;
+    width: 40px !important;    /* 给活动名称留一点点空间，比如能显示"签到"两个字 */
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;   /* 名字太长显示省略号 */
@@ -219,8 +218,7 @@ input[type=text],select{border:1px solid var(--line-strong);border-radius:7px;pa
   /* 2. 极致压缩后面的账号列 */
   main table th:not(:first-child),
   main table td:not(:first-child) {
-    width: 45px !important;    /* 核心：把账号列宽度死死压在 45px 左右 */
-    min-width: 45px !important;
+    width: 40px !important;    /* 核心：把账号列宽度死死压在 45px 左右 */
   }
 
   /* 3. 缩小复选框和数字输入框 */
