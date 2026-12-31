@@ -191,24 +191,53 @@ input[type=text],select{border:1px solid var(--line-strong);border-radius:7px;pa
   .ledger-table th:nth-child(5),.ledger-table td:nth-child(5){
 	width:60px !important;min-width:60px !important;max-width:60px !important;}
 
-	
-  /* ===== 打卡页：首列冻结+收窄 ===== */
-  main table{border-collapse:separate;border-spacing:0;}
+  /* ===== 打卡页：取消首列固定，极限压缩列宽 ===== */
+  main table {
+    border-collapse: collapse; /* 恢复标准边框合并，去掉之前的阴影缝隙 */
+    table-layout: fixed;       /* 强制固定布局，不让内容撑开表格 */
+    width: 100%;
+  }
+  
+  /* 移除之前所有关于 first-child 的 sticky 固定定位代码 */
+  main table th, 
+  main table td {
+    padding: 4px 1px !important; /* 极致压缩单元格内边距 */
+    font-size: 11px !important;  /* 缩小字号，节省空间 */
+    text-align: center;
+  }
+
+  /* 1. 压缩首列（活动项） */
   main table th:first-child,
-  main table td:first-child{
-    position:sticky;left:0;z-index:2;background:#fff;
-    box-shadow:1px 0 0 var(--line);
-    width:14px !important;min-width:14px !important;max-width:14px !important;
-    font-size:12px !important;padding:4px 2px !important;
-    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  main table td:first-child {
+    width: 60px !important;    /* 给活动名称留一点点空间，比如能显示"签到"两个字 */
+    min-width: 60px !important;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;   /* 名字太长显示省略号 */
   }
-  main table thead th:first-child{z-index:3;background:#f0f2ee;}
+
+  /* 2. 极致压缩后面的账号列 */
   main table th:not(:first-child),
-  main table td:not(:first-child){
-    width:14px !important;min-width:14px !important;max-width:14px !important;
-    padding:4px 1px !important;
+  main table td:not(:first-child) {
+    width: 45px !important;    /* 核心：把账号列宽度死死压在 45px 左右 */
+    min-width: 45px !important;
   }
-  main table input[type=checkbox]{width:16px;height:16px;}
+
+  /* 3. 缩小复选框和数字输入框 */
+  main table input[type="checkbox"] {
+    width: 14px !important;    /* 复选框缩小到 14px */
+    height: 14px !important;
+    margin: 0 auto;
+    display: block;
+  }
+  
+  main table input[type="text"] {
+    width: 100% !important;
+    padding: 2px 0 !important; /* 目标数输入框也去掉多余内边距 */
+    font-size: 11px !important;
+    text-align: center;
+  }	
+
 	
   /* 常购商品库 */
   .goods-table{font-size:13px;}
@@ -1286,7 +1315,7 @@ html+=`<div class="col-card">
 <option value="pink" ${c.tint==='pink'?'selected':''}>粉底</option>
 <option value="gray" ${c.tint==='gray'?'selected':''}>灰底</option>
 </select>
-<button class="btn small danger" data-del-col="${ci}">删</button>
+<button class="btn small danger" data-del-col="${ci}" style="padding:2px 6px;font-size:12px;">删</button>
 </div></div>`;
 });
 html+=`</div><div style="margin-top:10px"><button class="btn small" data-add-col>＋ 添加账号列</button></div></div>`;
