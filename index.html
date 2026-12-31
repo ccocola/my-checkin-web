@@ -199,7 +199,7 @@ input[type=text],select{border:1px solid var(--line-strong);border-radius:7px;pa
   /* 移除之前所有关于 first-child 的 sticky 固定定位代码 */
   main table th, 
   main table td {
-    padding: 4px 1px !important; /* 极致压缩单元格内边距 */
+    padding: 2px 1px !important; /* 极致压缩单元格内边距 */
     font-size: 15px !important;  /* 缩小字号，节省空间 */
     text-align: center;
   }
@@ -207,7 +207,7 @@ input[type=text],select{border:1px solid var(--line-strong);border-radius:7px;pa
   /* 1. 压缩首列（活动项） */
   main table th:first-child,
   main table td:first-child {
-    width: 20px !important;    /* 给活动名称留一点点空间，比如能显示"签到"两个字 */
+    width: 18px !important;    /* 给活动名称留一点点空间，比如能显示"签到"两个字 */
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;   /* 名字太长显示省略号 */
@@ -216,7 +216,7 @@ input[type=text],select{border:1px solid var(--line-strong);border-radius:7px;pa
   /* 2. 极致压缩后面的账号列 */
   main table th:not(:first-child),
   main table td:not(:first-child) {
-    width: 23px !important;    /* 核心：把账号列宽度死死压在 45px 左右 */
+    width: 20px !important;    /* 核心：把账号列宽度死死压在 45px 左右 */
   }
 
   /* 3. 缩小复选框和数字输入框 */
@@ -1259,14 +1259,14 @@ if(!draft) draft=deep(state.master);
         }
         .edit-table {
             width: 100%;
-            min-width: 420px; /* 关键：保证表格在手机上有足够的空间显示内容 */
+            min-width: 400px; /* 关键：保证表格在手机上有足够的空间显示内容 */
             border-collapse: collapse;
 			table-layout: fixed; /* 新增：强制表格按设定的宽度分配，不被内容撑破 */
         }
 		
         /* 1. 限制第一列（活动项）的最大宽度，不让它无限撑大 */
         .edit-table td.label {
-            max-width: 140px; /* 关键：限制最大宽度，把空间留给后面的账号列 */
+            max-width: 150px;min-width: 130px; /* 关键：限制最大宽度，把空间留给后面的账号列 */
             padding: 5px;
             box-sizing: border-box;
         }
