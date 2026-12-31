@@ -207,7 +207,7 @@ input[type=text],select{border:1px solid var(--line-strong);border-radius:7px;pa
   /* 1. 压缩首列（活动项） */
   main table th:first-child,
   main table td:first-child {
-    width: 27px !important;    /* 给活动名称留一点点空间，比如能显示"签到"两个字 */
+    width: 20px !important;    /* 给活动名称留一点点空间，比如能显示"签到"两个字 */
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;   /* 名字太长显示省略号 */
@@ -216,13 +216,13 @@ input[type=text],select{border:1px solid var(--line-strong);border-radius:7px;pa
   /* 2. 极致压缩后面的账号列 */
   main table th:not(:first-child),
   main table td:not(:first-child) {
-    width: 28px !important;    /* 核心：把账号列宽度死死压在 45px 左右 */
+    width: 23px !important;    /* 核心：把账号列宽度死死压在 45px 左右 */
   }
 
   /* 3. 缩小复选框和数字输入框 */
   main table input[type="checkbox"] {
-    width: 13px !important;    /* 复选框缩小到 14px */
-    height: 13px !important;
+    width: 12px !important;    /* 复选框缩小到 14px */
+    height: 12px !important;
     margin: 0 auto;
     display: block;
   }
@@ -1333,7 +1333,7 @@ html+=`<div class="group-block"><div class="group-head">
 <button class="btn small danger" data-del-group="${gi}">删分组</button>
 </div>
 <table class="edit-table"><thead><tr><th style="width:24%">活动项</th>`;
-draft.columns.forEach(c=>{html+=`<th>${esc(c.name)}<br><span class="muted">勾选 / 目标数</span></th>`;});
+draft.columns.forEach(c=>{html+=`<th>${esc(c.name)}</th>`;});
 html+=`</tr></thead><tbody>`;
 g.rows.forEach((r,ri)=>{
 html+=`<tr><td class="label">
