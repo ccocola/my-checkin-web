@@ -834,7 +834,10 @@ document.getElementById('main').innerHTML=html;
 
 document.querySelectorAll('#main td.clickable').forEach(td=>{
   td.addEventListener('click',(e)=>{   // 【修改】加上 e 参数
-    e.preventDefault();  // 【修改】只阻止默认行为，不阻止冒泡
+	  // 【修改】只在点击打卡格子时阻止冒泡
+     if (e.target.closest('td.clickable')) {
+  		e.stopPropagation();
+	 }
 	  
     const k=td.dataset.key;
     const isChecking = !day.checks[k]; // 判断是打勾还是取消勾
