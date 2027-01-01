@@ -833,43 +833,37 @@ html+=`</tbody></table></div></div>`;
 document.getElementById('main').innerHTML=html;
 
 document.querySelectorAll('#main td.clickable').forEach(td=>{
-  td.addEventListener('click',(e)=>{   // 【修改】加上 e 参数
-	 e.stopPropagation();
-	    });
-});
-	  
+  td.addEventListener('click',(e)=>{
+    e.stopPropagation();
+
     const k=td.dataset.key;
     const isChecking = !day.checks[k]; // 判断是打勾还是取消勾
-    
+
     day.checks[k]=isChecking;
     if(!isChecking) delete day.checks[k];
-    
-    // 【新增】如果是打勾，且当前行是倒计时最后一天（显示为1），则触发归位
+
+    // 如果是打勾，且倒计时行已显示为最后一天，则触发归位
     if (isChecking) {
-      // 从 key 中解析出账号、轮次、行索引（假设 key 格式是 acc_roundIdx_rowIdx）
       const [acc, roundIdx, rowIdx] = k.split('_');
       const r = state.ledgers[acc]?.[roundIdx]?.rows?.[rowIdx];
-      
+
       if (r && r.countdown && r.countdownDate) {
         const info = countdownInfo(r);
-        // 如果当前显示的是 1，说明是最后一天，打勾即归位
         if (info.display === "1" || info.display === 1) {
-          r.countdownDate = ""; // 清空起始日，触发归位
-          console.log("提前完成，触发归位:", acc, r.countdown);
+          r.countdownDate = "";
         }
       }
     }
-    
+
     save();
     renderToday();
-    renderLedger(); // 刷新台账，让倒计时数字恢复
   });
 });
 }
 
 /* ==================== 渲染：账号购买台账 ==================== */
-// 强制重新获取今天的最新打卡数据
-const latestDayData = todayDay(); 
+// 每次渲染台账时重新获取今天的最新打卡数据
+const latestDayData = () => todayDay();
 function renderLedger() {
     let html = `<div class="card">
     <div class="meta-row">
