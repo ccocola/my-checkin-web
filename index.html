@@ -118,7 +118,7 @@ input[type=text],select{border:1px solid var(--line-strong);border-radius:7px;pa
 .cell-done {background: #52c41a !important;color: #fff;}	
 .sum-row { background: #f0f2ee; font-weight: bold; font-size: 12px; }
 .sum-row td { padding: 4px 2px !important; }
-
+	
 .history-block {
     background-color: #f4f5f4;
     border: 1px dashed var(--line-strong);
@@ -191,18 +191,11 @@ input[type=text],select{border:1px solid var(--line-strong);border-radius:7px;pa
 	width:60px !important;min-width:60px !important;max-width:60px !important;}
 
 	/* ===== 打卡页：极简列宽控制 ===== */
-	main table {
-	    border-collapse: collapse;
-	    table-layout: fixed;
-	    width: 280px;          /* 关键：总宽度，改小→账号列变窄 */
-	}
+	main table {border-collapse: collapse;table-layout: fixed;width: 280px;}  
+	/* 关键：总宽度，改小→账号列变窄 */
 	
 	main table th,
-	main table td {
-	    padding: 4px 2px !important;
-	    font-size: 15px !important;
-	    text-align: center;
-	}
+	main table td {padding: 4px 2px !important;font-size: 15px !important;text-align: center;}
 	
 	/* 首列：活动项 */
 	main table th:first-child,
@@ -458,12 +451,23 @@ function schedulePush(){
   setSync('off','保存中…');
   pushTimer=setTimeout(doPush,900);
 }
-function isUserEditing(){
-  const el=document.activeElement;
-  if(!el) return false;
-  const tag=el.tagName;
-  return tag==='INPUT' || tag==='TEXTAREA' || tag==='SELECT' || el.isContentEditable;
-}	
+	
+let _editing = false;
+document.addEventListener('focusin', e => {
+  const t = e.target;
+  if(t && (t.tagName==='INPUT' || t.tagName==='TEXTAREA' || t.tagName==='SELECT' || t.isContentEditable)){
+    _editing = true;
+  }
+});
+document.addEventListener('focusout', () => {
+  setTimeout(() => {
+    const t = document.activeElement;
+    const still = t && (t.tagName==='INPUT' || t.tagName==='TEXTAREA' || t.tagName==='SELECT' || t.isContentEditable);
+    if(!still) _editing = false;
+  }, 400);
+});
+function isUserEditing(){ return _editing; }
+	
 async function doPush(){
   try{
     const blob=await encryptState();
@@ -829,7 +833,9 @@ html+=`</tbody></table></div></div>`;
 document.getElementById('main').innerHTML=html;
 
 document.querySelectorAll('#main td.clickable').forEach(td=>{
-  td.addEventListener('click',()=>{
+  td.addEventListener('click',(e)=>{   // 【修改】加上 e 参数
+    e.stopPropagation();  // 【新增】阻止事件冒泡
+	  
     const k=td.dataset.key;
     const isChecking = !day.checks[k]; // 判断是打勾还是取消勾
     
@@ -956,7 +962,14 @@ function renderLedger() {
                 
 		const cd = countdownInfo(r);
 		const displayCountdown = cd.display;
-		const countdownClass = cd.alert ? 'countdown-warning' : '';
+				
+		// 【新增】判断今天是否已打勾（需要知道当前账号、轮次、行索引）
+		// 假设你在渲染台账时能拿到 acc, roundIdx, rowIdx
+		const checkKey = `${acc}_${roundIdx}_${rowIdx}`;  // 需要确认你能拿到这些变量
+		const isCheckedToday = day.checks[checkKey];
+		
+		// 如果原本是红色预警，且今天已打勾，则显示绿色		
+		const countdownClass = cd.alert ? (isCheckedToday ? 'cell-done' : 'countdown-warning' : '';
 
                 if (r.actual && !isNaN(parseFloat(r.actual))) {
                     sumActual += parseFloat(r.actual);
