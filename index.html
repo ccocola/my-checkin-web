@@ -968,7 +968,7 @@ function renderLedger() {
 
 		// 【新增】判断今天是否已打勾（需要知道当前账号、轮次、行索引）
 		// 假设你在渲染台账时能拿到 acc, roundIdx, rowIdx
-		const checkKey = `${col.name}_${roundIdx}_${rowIdx}`;  // 需要确认你能拿到这些变量
+		const checkKey = `${col.name}_${roundIdx}_${i}`;  // 需要确认你能拿到这些变量
 		const isCheckedToday = day.checks[checkKey];
 		
 		// 如果原本是红色预警，且今天已打勾，则显示绿色
